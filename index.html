@@ -1,0 +1,914 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Minesweeper Battle</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            height: 100vh;
+            color: white;
+            padding: 10px;
+            overflow: hidden;
+        }
+
+        .container {
+            max-width: 100%;
+            height: 100%;
+            margin: 0 auto;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .menu-screen {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        .menu-box {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border: 2px solid rgba(255, 255, 255, 0.2);
+            border-radius: 24px;
+            padding: 50px;
+            max-width: 450px;
+            width: 100%;
+            box-shadow: 0 25px 80px rgba(0, 0, 0, 0.3);
+        }
+
+        .title {
+            font-size: 42px;
+            font-weight: 900;
+            text-align: center;
+            margin-bottom: 40px;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.2);
+            letter-spacing: -1px;
+        }
+
+        input {
+            width: 100%;
+            padding: 16px 20px;
+            background: rgba(255, 255, 255, 0.9);
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            border-radius: 12px;
+            color: #333;
+            font-size: 16px;
+            margin-bottom: 20px;
+            transition: all 0.3s;
+            font-weight: 500;
+        }
+
+        input:focus {
+            outline: none;
+            background: white;
+            border-color: #667eea;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
+        }
+
+        input::placeholder {
+            color: #999;
+        }
+
+        button {
+            width: 100%;
+            padding: 16px;
+            font-size: 17px;
+            font-weight: 700;
+            border: none;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.3s;
+            margin-bottom: 16px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        button:active {
+            transform: scale(0.98);
+        }
+
+        .btn-create {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-create:hover {
+            box-shadow: 0 6px 20px rgba(102, 126, 234, 0.6);
+            transform: translateY(-2px);
+        }
+
+        .btn-join {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            color: white;
+            box-shadow: 0 4px 15px rgba(245, 87, 108, 0.4);
+        }
+
+        .btn-join:hover {
+            box-shadow: 0 6px 20px rgba(245, 87, 108, 0.6);
+            transform: translateY(-2px);
+        }
+
+        .game-screen {
+            display: none;
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        .game-header {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border: 2px solid rgba(255, 255, 255, 0.2);
+            border-radius: 12px;
+            padding: 10px;
+            margin-bottom: 8px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+        }
+
+        .header-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .game-title {
+            font-size: 18px;
+            font-weight: 900;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.2);
+        }
+
+        .code-display {
+            background: rgba(255, 255, 255, 0.2);
+            padding: 8px 16px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .code-label {
+            color: rgba(255, 255, 255, 0.9);
+            font-weight: 600;
+            font-size: 14px;
+        }
+
+        .code-value {
+            font-family: 'Courier New', monospace;
+            font-weight: 900;
+            font-size: 16px;
+            letter-spacing: 2px;
+        }
+
+        .copy-btn {
+            background: rgba(255, 255, 255, 0.2);
+            border: none;
+            color: white;
+            cursor: pointer;
+            padding: 8px 12px;
+            border-radius: 8px;
+            width: auto;
+            margin: 0;
+            font-size: 18px;
+            transition: all 0.3s;
+        }
+
+        .copy-btn:hover {
+            background: rgba(255, 255, 255, 0.3);
+            transform: scale(1.1);
+        }
+
+        .players-info {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+
+        @media (max-width: 768px) {
+            .players-info {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .player-card {
+            background: rgba(255, 255, 255, 0.15);
+            border-radius: 12px;
+            padding: 12px;
+            transition: all 0.3s;
+        }
+
+        .player-card:hover {
+            background: rgba(255, 255, 255, 0.2);
+            transform: translateY(-2px);
+        }
+
+        .player-name {
+            font-size: 16px;
+            font-weight: 700;
+            margin-bottom: 10px;
+        }
+
+        .player-stats {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+
+        .hearts {
+            display: flex;
+            gap: 4px;
+        }
+
+        .heart {
+            width: 22px;
+            height: 22px;
+            filter: drop-shadow(2px 2px 4px rgba(0, 0, 0, 0.2));
+        }
+
+        .heart.active {
+            color: #ff4757;
+            fill: #ff4757;
+            animation: heartbeat 1s infinite;
+        }
+
+        @keyframes heartbeat {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+        }
+
+        .heart.inactive {
+            color: rgba(255, 255, 255, 0.3);
+        }
+
+        .tiles-count {
+            font-size: 13px;
+            font-weight: 500;
+        }
+
+        .tiles-number {
+            font-weight: 900;
+            font-size: 18px;
+            color: #ffd700;
+            text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.3);
+        }
+
+        .waiting-overlay {
+            background: rgba(255, 255, 255, 0.15);
+            backdrop-filter: blur(10px);
+            border: 2px solid rgba(255, 255, 255, 0.2);
+            border-radius: 16px;
+            padding: 20px;
+            text-align: center;
+            margin-bottom: 10px;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.8; }
+        }
+
+        .waiting-text {
+            font-size: 18px;
+            font-weight: 700;
+            margin-bottom: 8px;
+        }
+
+        .waiting-subtext {
+            font-size: 14px;
+            opacity: 0.9;
+        }
+
+        .winner-banner {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            border: 3px solid white;
+            border-radius: 16px;
+            padding: 20px;
+            text-align: center;
+            margin-bottom: 10px;
+            display: none;
+            box-shadow: 0 10px 40px rgba(245, 87, 108, 0.5);
+        }
+
+        .winner-banner.show {
+            display: block;
+            animation: bounceIn 0.6s;
+        }
+
+        @keyframes bounceIn {
+            0% { transform: scale(0.3); opacity: 0; }
+            50% { transform: scale(1.05); }
+            70% { transform: scale(0.9); }
+            100% { transform: scale(1); opacity: 1; }
+        }
+
+        .trophy {
+            font-size: 48px;
+            margin-bottom: 10px;
+            animation: rotate 3s infinite;
+        }
+
+        @keyframes rotate {
+            0%, 100% { transform: rotate(-10deg); }
+            50% { transform: rotate(10deg); }
+        }
+
+        .winner-text {
+            font-size: 24px;
+            font-weight: 900;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+        }
+
+        .board-container {
+            display: flex;
+            justify-content: center;
+            margin-bottom: 10px;
+        }
+
+        .board {
+            background: rgba(0, 0, 0, 0.3);
+            backdrop-filter: blur(10px);
+            padding: 12px;
+            border-radius: 12px;
+            display: inline-block;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3);
+        }
+
+        .board.disabled {
+            opacity: 0.5;
+            pointer-events: none;
+        }
+
+        .board-row {
+            display: flex;
+        }
+
+        .cell {
+            width: 40px;
+            height: 40px;
+            border: 2px solid rgba(255, 255, 255, 0.2);
+            background: rgba(255, 255, 255, 0.3);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 900;
+            font-size: 14px;
+            transition: all 0.2s;
+            border-radius: 4px;
+            margin: 1px;
+        }
+
+        .cell:hover:not(.revealed) {
+            background: rgba(255, 255, 255, 0.5);
+            transform: scale(1.05);
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.3);
+        }
+
+        .cell.revealed {
+            background: rgba(255, 255, 255, 0.15);
+            cursor: default;
+            border-color: rgba(255, 255, 255, 0.1);
+        }
+
+        .cell.bomb {
+            background: linear-gradient(135deg, #ff4757 0%, #ff6b81 100%);
+            animation: shake 0.5s;
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-5px); }
+            75% { transform: translateX(5px); }
+        }
+
+        .help-text {
+            text-align: center;
+            color: rgba(255, 255, 255, 0.9);
+            font-size: 13px;
+            font-weight: 600;
+            text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.3);
+            margin-top: 5px;
+        }
+
+        .status-indicator {
+            display: inline-block;
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: #2ecc71;
+            margin-right: 8px;
+            animation: blink 1.5s infinite;
+        }
+
+        @keyframes blink {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.3; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Menu Screen -->
+        <div id="menuScreen" class="menu-screen">
+            <div class="menu-box">
+                <h1 class="title">💣 Minesweeper Battle</h1>
+                
+                <button class="btn-create" onclick="showCreateForm()">🎮 Create Game</button>
+                
+                <button class="btn-join" onclick="showJoinForm()">🚀 Join Game</button>
+            </div>
+        </div>
+
+        <!-- Create Game Form -->
+        <div id="createForm" class="menu-screen" style="display: none;">
+            <div class="menu-box">
+                <h1 class="title">Create Game</h1>
+                
+                <input type="text" id="createPlayerName" placeholder="Enter your name" />
+                
+                <button class="btn-create" onclick="createGame()">Create</button>
+                
+                <button class="btn-join" onclick="backToMenu()">← Back</button>
+            </div>
+        </div>
+
+        <!-- Join Game Form -->
+        <div id="joinForm" class="menu-screen" style="display: none;">
+            <div class="menu-box">
+                <h1 class="title">Join Game</h1>
+                
+                <input type="text" id="joinPlayerName" placeholder="Enter your name" />
+                
+                <input type="text" id="gameCodeInput" placeholder="Enter game code" style="text-transform: uppercase;" />
+                
+                <button class="btn-join" onclick="joinGame()">Join</button>
+                
+                <button class="btn-create" onclick="backToMenu()">← Back</button>
+            </div>
+        </div>
+
+        <!-- Game Screen -->
+        <div id="gameScreen" class="game-screen">
+            <div class="game-header">
+                <div class="header-top">
+                    <h1 class="game-title">
+                        <span class="status-indicator"></span>
+                        Minesweeper Battle
+                    </h1>
+                    <div class="code-display">
+                        <span class="code-label">Game Code:</span>
+                        <span class="code-value" id="gameCode"></span>
+                        <button class="copy-btn" onclick="copyCode()">📋</button>
+                    </div>
+                </div>
+
+                <div class="players-info">
+                    <div class="player-card">
+                        <div class="player-name"><span id="myName"></span> (You)</div>
+                        <div class="player-stats">
+                            <div class="hearts" id="myHearts"></div>
+                            <div class="tiles-count">
+                                Tiles: <span class="tiles-number" id="myTiles">85</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="player-card">
+                        <div class="player-name" id="opponentName">Waiting for opponent...</div>
+                        <div class="player-stats">
+                            <div class="hearts" id="opponentHearts"></div>
+                            <div class="tiles-count">
+                                Tiles: <span class="tiles-number" id="opponentTiles">85</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div id="waitingOverlay" class="waiting-overlay">
+                <div class="waiting-text">⏳ Waiting for opponent to join...</div>
+                <div class="waiting-subtext">Share the game code above with your friend!</div>
+            </div>
+
+            <div id="winnerBanner" class="winner-banner">
+                <div class="trophy">🏆</div>
+                <div class="winner-text" id="winnerText"></div>
+            </div>
+
+            <div class="board-container">
+                <div class="board disabled" id="board"></div>
+            </div>
+
+            <div class="help-text">
+                ⬅️ Left click to dig • Right click to flag 🚩
+            </div>
+        </div>
+    </div>
+
+    <!-- Firebase SDK -->
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-database-compat.js"></script>
+
+    <script>
+        // TODO: Replace with your Firebase config
+        const firebaseConfig = {
+                apiKey: "AIzaSyCpBLgaVxY1USWK3cwc0m0bkhBSfaeOb5U",
+                authDomain: "minesweeper-battle-1a1fa.firebaseapp.com",
+                databaseURL: "https://minesweeper-battle-1a1fa-default-rtdb.asia-southeast1.firebasedatabase.app",
+                projectId: "minesweeper-battle-1a1fa",
+                storageBucket: "minesweeper-battle-1a1fa.firebasestorage.app",
+                messagingSenderId: "252174717243",
+                appId: "1:252174717243:web:3a7b76d7c08f2ea502e71e",
+        };
+
+        // Initialize Firebase
+        firebase.initializeApp(firebaseConfig);
+        const database = firebase.database();
+
+        const BOARD_SIZE = 10;
+        const BOMB_COUNT = 15;
+        
+        let gameCode = '';
+        let playerName = '';
+        let myPlayerId = '';
+        let board = [];
+        let lives = 3;
+        let tilesLeft = BOARD_SIZE * BOARD_SIZE - BOMB_COUNT;
+        let opponentLives = 3;
+        let opponentTilesLeft = BOARD_SIZE * BOARD_SIZE - BOMB_COUNT;
+        let gameOver = false;
+        let gameRef = null;
+        let bothPlayersReady = false;
+
+        function generateBoard(seed) {
+            const random = (max) => {
+                seed = (seed * 9301 + 49297) % 233280;
+                return seed / 233280 * max;
+            };
+            
+            const board = Array(BOARD_SIZE).fill().map(() => 
+                Array(BOARD_SIZE).fill().map(() => ({ 
+                    isBomb: false, 
+                    revealed: false, 
+                    flagged: false 
+                }))
+            );
+            
+            let bombsPlaced = 0;
+            while (bombsPlaced < BOMB_COUNT) {
+                const row = Math.floor(random(BOARD_SIZE));
+                const col = Math.floor(random(BOARD_SIZE));
+                if (!board[row][col].isBomb) {
+                    board[row][col].isBomb = true;
+                    bombsPlaced++;
+                }
+            }
+            
+            return board;
+        }
+
+        function countAdjacentBombs(board, row, col) {
+            let count = 0;
+            for (let i = -1; i <= 1; i++) {
+                for (let j = -1; j <= 1; j++) {
+                    const newRow = row + i;
+                    const newCol = col + j;
+                    if (newRow >= 0 && newRow < BOARD_SIZE && 
+                        newCol >= 0 && newCol < BOARD_SIZE) {
+                        if (board[newRow][newCol].isBomb) count++;
+                    }
+                }
+            }
+            return count;
+        }
+
+        function renderHearts(containerId, count) {
+            const container = document.getElementById(containerId);
+            container.innerHTML = '';
+            for (let i = 0; i < 3; i++) {
+                const heart = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+                heart.setAttribute('class', i < count ? 'heart active' : 'heart inactive');
+                heart.setAttribute('viewBox', '0 0 24 24');
+                heart.setAttribute('fill', i < count ? 'currentColor' : 'none');
+                heart.setAttribute('stroke', 'currentColor');
+                heart.setAttribute('stroke-width', '2');
+                heart.innerHTML = '<path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>';
+                container.appendChild(heart);
+            }
+        }
+
+        function renderBoard() {
+            const boardElement = document.getElementById('board');
+            boardElement.innerHTML = '';
+            
+            for (let row = 0; row < BOARD_SIZE; row++) {
+                const rowDiv = document.createElement('div');
+                rowDiv.className = 'board-row';
+                
+                for (let col = 0; col < BOARD_SIZE; col++) {
+                    const cell = board[row][col];
+                    const cellDiv = document.createElement('button');
+                    cellDiv.className = 'cell';
+                    
+                    if (cell.revealed) {
+                        cellDiv.classList.add('revealed');
+                        if (cell.isBomb) {
+                            cellDiv.classList.add('bomb');
+                            cellDiv.textContent = '💣';
+                        } else {
+                            const count = countAdjacentBombs(board, row, col);
+                            if (count > 0) {
+                                cellDiv.textContent = count;
+                                const colors = ['', '#667eea', '#2ecc71', '#e74c3c', '#9b59b6', '#f39c12', '#e91e63', '#ff6348', '#00d2d3'];
+                                cellDiv.style.color = colors[count];
+                                cellDiv.style.textShadow = '1px 1px 2px rgba(0,0,0,0.5)';
+                            }
+                        }
+                    } else if (cell.flagged) {
+                        cellDiv.innerHTML = '🚩';
+                    }
+                    
+                    cellDiv.onclick = () => revealCell(row, col);
+                    cellDiv.oncontextmenu = (e) => {
+                        e.preventDefault();
+                        toggleFlag(row, col);
+                    };
+                    
+                    rowDiv.appendChild(cellDiv);
+                }
+                
+                boardElement.appendChild(rowDiv);
+            }
+        }
+
+        function revealCell(row, col) {
+            if (!bothPlayersReady || gameOver || board[row][col].revealed || board[row][col].flagged) return;
+            
+            const reveal = (r, c) => {
+                if (r < 0 || r >= BOARD_SIZE || c < 0 || c >= BOARD_SIZE) return;
+                if (board[r][c].revealed || board[r][c].flagged) return;
+                
+                board[r][c].revealed = true;
+                
+                if (board[r][c].isBomb) return;
+                
+                const adjacentBombs = countAdjacentBombs(board, r, c);
+                if (adjacentBombs === 0) {
+                    for (let i = -1; i <= 1; i++) {
+                        for (let j = -1; j <= 1; j++) {
+                            reveal(r + i, c + j);
+                        }
+                    }
+                }
+            };
+            
+            reveal(row, col);
+            
+            if (board[row][col].isBomb) {
+                lives--;
+                renderHearts('myHearts', lives);
+                
+                if (lives === 0) {
+                    board.forEach(row => row.forEach(cell => {
+                        if (cell.isBomb) cell.revealed = true;
+                    }));
+                    gameOver = true;
+                    updatePlayerState(lives, tilesLeft, true);
+                } else {
+                    updatePlayerState(lives, tilesLeft, false);
+                }
+            } else {
+                let revealed = 0;
+                board.forEach(row => row.forEach(cell => {
+                    if (cell.revealed && !cell.isBomb) revealed++;
+                }));
+                
+                tilesLeft = BOARD_SIZE * BOARD_SIZE - BOMB_COUNT - revealed;
+                document.getElementById('myTiles').textContent = tilesLeft;
+                
+                if (tilesLeft === 0) {
+                    gameOver = true;
+                    updatePlayerState(lives, 0, true);
+                } else {
+                    updatePlayerState(lives, tilesLeft, false);
+                }
+            }
+            
+            renderBoard();
+        }
+
+        function toggleFlag(row, col) {
+            if (!bothPlayersReady || gameOver || board[row][col].revealed) return;
+            board[row][col].flagged = !board[row][col].flagged;
+            renderBoard();
+        }
+
+        function showCreateForm() {
+            document.getElementById('menuScreen').style.display = 'none';
+            document.getElementById('createForm').style.display = 'flex';
+        }
+
+        function showJoinForm() {
+            document.getElementById('menuScreen').style.display = 'none';
+            document.getElementById('joinForm').style.display = 'flex';
+        }
+
+        function backToMenu() {
+            document.getElementById('menuScreen').style.display = 'flex';
+            document.getElementById('createForm').style.display = 'none';
+            document.getElementById('joinForm').style.display = 'none';
+        }
+
+        function createGame() {
+            playerName = document.getElementById('createPlayerName').value.trim();
+            if (!playerName) {
+                alert('Please enter your name');
+                return;
+            }
+            
+            gameCode = Math.random().toString(36).substring(2, 8).toUpperCase();
+            const seed = Math.floor(Math.random() * 1000000);
+            myPlayerId = 'player1';
+            
+            const gameData = {
+                seed: seed,
+                players: {
+                    player1: {
+                        name: playerName,
+                        lives: 3,
+                        tilesLeft: BOARD_SIZE * BOARD_SIZE - BOMB_COUNT,
+                        gameOver: false
+                    }
+                },
+                gameOver: false,
+                winner: null
+            };
+            
+            gameRef = database.ref('games/' + gameCode);
+            gameRef.set(gameData).then(() => {
+                startGame(seed);
+                listenToGameChanges();
+            }).catch((error) => {
+                alert('Failed to create game: ' + error.message);
+            });
+        }
+
+        function joinGame() {
+            playerName = document.getElementById('joinPlayerName').value.trim();
+            const inputCode = document.getElementById('gameCodeInput').value.trim().toUpperCase();
+            
+            if (!playerName || !inputCode) {
+                alert('Please enter your name and game code');
+                return;
+            }
+            
+            gameCode = inputCode;
+            gameRef = database.ref('games/' + gameCode);
+            
+            gameRef.once('value').then((snapshot) => {
+                if (!snapshot.exists()) {
+                    alert('Game not found!');
+                    return;
+                }
+                
+                const gameData = snapshot.val();
+                
+                if (gameData.players.player2) {
+                    alert('Game is full!');
+                    return;
+                }
+                
+                myPlayerId = 'player2';
+                
+                gameRef.child('players/player2').set({
+                    name: playerName,
+                    lives: 3,
+                    tilesLeft: BOARD_SIZE * BOARD_SIZE - BOMB_COUNT,
+                    gameOver: false
+                }).then(() => {
+                    startGame(gameData.seed);
+                    listenToGameChanges();
+                });
+            }).catch((error) => {
+                alert('Failed to join game: ' + error.message);
+            });
+        }
+
+        function startGame(seed) {
+            board = generateBoard(seed);
+            lives = 3;
+            tilesLeft = BOARD_SIZE * BOARD_SIZE - BOMB_COUNT;
+            
+            document.getElementById('createForm').style.display = 'none';
+            document.getElementById('joinForm').style.display = 'none';
+            document.getElementById('gameScreen').style.display = 'block';
+            document.getElementById('gameCode').textContent = gameCode;
+            document.getElementById('myName').textContent = playerName;
+            document.getElementById('myTiles').textContent = tilesLeft;
+            
+            renderHearts('myHearts', lives);
+            renderHearts('opponentHearts', opponentLives);
+            renderBoard();
+        }
+
+        function listenToGameChanges() {
+            gameRef.on('value', (snapshot) => {
+                const gameData = snapshot.val();
+                if (!gameData) return;
+                
+                const opponentId = myPlayerId === 'player1' ? 'player2' : 'player1';
+                const opponent = gameData.players[opponentId];
+                
+                if (opponent) {
+                    if (!bothPlayersReady) {
+                        bothPlayersReady = true;
+                        document.getElementById('waitingOverlay').style.display = 'none';
+                        document.getElementById('board').classList.remove('disabled');
+                    }
+                    
+                    document.getElementById('opponentName').textContent = opponent.name;
+                    opponentLives = opponent.lives;
+                    opponentTilesLeft = opponent.tilesLeft;
+                    document.getElementById('opponentTiles').textContent = opponentTilesLeft;
+                    renderHearts('opponentHearts', opponentLives);
+                    
+                    if (opponent.gameOver && gameData.players[myPlayerId].gameOver && !gameData.gameOver) {
+                        checkWinner(gameData);
+                    }
+                } else {
+                    bothPlayersReady = false;
+                    document.getElementById('waitingOverlay').style.display = 'block';
+                    document.getElementById('board').classList.add('disabled');
+                    document.getElementById('opponentName').textContent = 'Waiting for opponent...';
+                }
+                
+                if (gameData.gameOver && !gameOver) {
+                    gameOver = true;
+                    showWinner(gameData.winner);
+                }
+            });
+        }
+
+        function updatePlayerState(newLives, newTilesLeft, isGameOver) {
+            gameRef.child('players/' + myPlayerId).update({
+                lives: newLives,
+                tilesLeft: newTilesLeft,
+                gameOver: isGameOver
+            });
+        }
+
+        function checkWinner(gameData) {
+            const me = gameData.players[myPlayerId];
+            const opponentId = myPlayerId === 'player1' ? 'player2' : 'player1';
+            const opponent = gameData.players[opponentId];
+            
+            if (!me || !opponent) return;
+            
+            let winnerName = null;
+            if (me.tilesLeft < opponent.tilesLeft) {
+                winnerName = me.name;
+            } else if (opponent.tilesLeft < me.tilesLeft) {
+                winnerName = opponent.name;
+            } else {
+                winnerName = 'Draw';
+            }
+            
+            gameRef.update({
+                gameOver: true,
+                winner: winnerName
+            });
+        }
+
+        function showWinner(winner) {
+            document.getElementById('winnerBanner').classList.add('show');
+            document.getElementById('winnerText').textContent = 
+                winner === 'Draw' ? "It's a Draw!" : `${winner} Wins!`;
+        }
+
+        function copyCode() {
+            navigator.clipboard.writeText(gameCode);
+            const btn = event.target;
+            btn.textContent = '✓';
+            setTimeout(() => {
+                btn.textContent = '📋';
+            }, 2000);
+        }
+    </script>
+</body>
+</html>
